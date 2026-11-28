@@ -158,7 +158,7 @@ safe_config() {
     [[ -f $path && ! -L $path ]] || return 1
     metadata=$(stat -c '%u %a %h' -- "$path") || return 1
     read -r owner permissions links <<< "$metadata"
-    [[ $owner == 0 && $links == 1 ]] && (( (8#$permissions & 7022) == 0 ))
+    [[ $owner == 0 && $links == 1 ]] && (( (8#$permissions & 07022) == 0 ))
 }
 
 safe_directory /etc && safe_directory /etc/ssh && safe_config "$CONFIG" ||
@@ -307,7 +307,7 @@ validate_policy() {
         while IFS= read -r line; do
             [[ ${line%% *} == "$key" ]] || continue
             value=${line#* }
-            [[ $value == "${managed[$key]}" ]] ||
+            [[ ${value,,} == "${managed[$key]}" ]] ||
                 die 4 "$label violates the required value for $key."
             count=$(( count + 1 ))
         done < "$file"
